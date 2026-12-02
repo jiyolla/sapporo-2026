@@ -380,7 +380,8 @@ function enhance(){
   const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
   // 날씨 예보 — 날짜가 7일 안(JST)으로 들어온 날만 Open-Meteo 에서 불러온다. 그 전엔 요청하지 않는다. 실패하면 아무것도 안 보인다.
   // 날짜 머리 .day[data-wx="위도,경도"] → 머리글에 예보 한 줄. 날씨 대안 .wxw[data-wxp][data-wxf][data-wxt][data-wxc] → 평소엔 제 자리 모양 그대로 두고,
-  // 예보가 조건을 넘으면 그 줄을 그 자리에서 빨간 경고로 바꾼다 — 앞말 .wxi → .wxh, 배경 .wxb 숨김, 예보 수치 한 줄 덧붙임
+  // 예보가 조건을 넘으면 그 줄을 그 자리에서 빨간 경고로 바꾼다 — 앞말 .wxi → .wxh, 배경 .wxb 숨김, 예보 수치 한 줄 덧붙임.
+  // 그 줄이 펼침 계획 details.wxd 의 summary 이면 계획도 펼친다
   // (fr 초과 ~ to 이하 1시간 강설 합 snow(cm) · 평균 풍속 최대 wind · 순간 풍속 최대 gust (m/s), | 또는 & 그리고).
   // 값은 일본 기상청 모델(jma_seamless)을 먼저 쓰고, 그 모델에 없는 값(강수 확률 · 순간 풍속 · 먼 날)은 best_match 로 채운다.
   (()=>{
@@ -447,6 +448,7 @@ function enhance(){
         el.classList.remove('tp','al'); el.classList.add('wn','wxon');
         $$('.wxi,.wxb',el).forEach(x=>{ x.hidden=true; }); $$('.wxh',el).forEach(x=>{ x.hidden=false; });
         el.append(mk('span','wxv','예보 '+fr.slice(11)+'~'+to.slice(11)+' · '+v.join(' · ')));
+        const fd=el.parentElement; if(fd&&fd.matches('details.wxd')) fd.open=true;   // 펼침 계획이 딸린 줄(summary)이면 펼쳐 둔다
         const day=el.closest('.day'), it=el.closest('.it'), p=day&&line(day);
         if(p&&it&&it.id&&!$('a.wxa',p)){ const m=mk('a','wxa','⚠ 날씨 대안 보기'); m.href='#'+it.id; p.append(m); }
       }
