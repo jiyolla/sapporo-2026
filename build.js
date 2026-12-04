@@ -128,11 +128,13 @@ function render(html){
 function enhance(){
   const B=document.body, S=B.dataset.start, E=B.dataset.end, $=(q,r)=>(r||document).querySelector(q),
     $$=(q,r)=>[...(r||document).querySelectorAll(q)];
-  // 체크리스트 — 이 기기에만 저장
+  // 체크리스트 — 기본값은 페이지(data-d="1" = 끝난 항목), 누른 값은 이 기기에만 저장되고 기본값보다 우선
   let st={}; try{st=JSON.parse(localStorage.getItem(CK)||'{}')||{};}catch(_){st={};}
   $$('.ck[data-k]').forEach(li=>{
-    const k=li.dataset.k, set=()=>{li.classList.toggle('done',!!st[k]); li.setAttribute('aria-checked',String(!!st[k]));};
-    const tg=()=>{ if(st[k]) delete st[k]; else st[k]=1; try{localStorage.setItem(CK,JSON.stringify(st));}catch(_){} set(); };
+    const k=li.dataset.k, d=li.dataset.d==='1', on=()=>(k in st)?!!st[k]:d,
+      set=()=>{li.classList.toggle('done',on()); li.setAttribute('aria-checked',String(on()));};
+    const tg=()=>{ const v=!on(); if(v===d) delete st[k]; else st[k]=v?1:0;   // 기본값과 같아지면 지워서 나중에 기본값이 바뀌면 따라가게
+      try{localStorage.setItem(CK,JSON.stringify(st));}catch(_){} set(); };
     set(); li.addEventListener('click',tg);
     li.addEventListener('keydown',ev=>{ if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();tg();} });
   });
